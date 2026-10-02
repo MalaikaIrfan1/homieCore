@@ -5,16 +5,24 @@ import ProductCard from '@/components/ProductCard';
 
 export default function SearchPage() {
   const [query, setQuery] = useState('');
+  const [searchedQuery, setSearchedQuery] = useState(''); // NEW
   const [results, setResults] = useState([]);
   const [searched, setSearched] = useState(false);
 
   const handleSearch = async (e) => {
     e.preventDefault();
+    const q = query.trim().toLowerCase(); // NEW
     const all = await getProducts();
+
+    // CHANGED: ab name ke sath description aur category mein bhi search hoga
     const filtered = all.filter((p) =>
-      p.name.toLowerCase().includes(query.toLowerCase())
+      p.name?.toLowerCase().includes(q) ||
+      p.description?.toLowerCase().includes(q) ||
+      p.category?.toLowerCase().includes(q)
     );
+
     setResults(filtered);
+    setSearchedQuery(query); // NEW
     setSearched(true);
   };
 
@@ -33,7 +41,7 @@ export default function SearchPage() {
       </form>
 
       {searched && results.length === 0 && (
-        <p className="text-inksoft">No products found for "{query}".</p>
+        <p className="text-inksoft">No products found for "{searchedQuery}".</p> // CHANGED
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
